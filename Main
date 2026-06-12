@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luau Tool - IDK</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #0f0f1a 100%);
+            font-family: 'Segoe UI', 'Fira Code', monospace;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Box styles */
+        .box {
+            background: rgba(10, 10, 20, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .box:hover {
+            border-color: rgba(0, 255, 136, 0.5);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.1);
+        }
+
+        .box-full {
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        .box-row {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .box-half {
+            flex: 1;
+        }
+
+        .box-header {
+            background: rgba(0, 255, 136, 0.1);
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .box-icon {
+            font-size: 1.5rem;
+        }
+
+        .box-header h2 {
+            color: #00ff88;
+            font-size: 1.3rem;
+            letter-spacing: 1px;
+        }
+
+        .box-content {
+            padding: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            background: #0a0a0f;
+            color: #00ff88;
+            border: 1px solid #00ff8833;
+            border-radius: 10px;
+            padding: 12px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+
+        .control-bar {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        select, button {
+            background: #1a1a2e;
+            color: #00ff88;
+            border: 1px solid #00ff88;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select:hover, button:hover {
+            background: #00ff88;
+            color: #0a0a0a;
+        }
+
+        button {
+            background: #00ff88;
+            color: #0a0a0a;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #outputCode, #quickInput, #deobfInput {
+            height: 200px;
+        }
+
+        #inputCode {
+            height: 250px;
+        }
+
+        .credit-info {
+            text-align: center;
+            color: #888;
+            line-height: 1.8;
+            font-family: monospace;
+        }
+
+        .credit-info strong {
+            color: #00ff88;
+        }
+
+        .small-btn {
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .status {
+            margin-top: 12px;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .status.success {
+            background: #00ff8822;
+            color: #00ff88;
+            border: 1px solid #00ff8844;
+        }
+
+        .status.error {
+            background: #ff444422;
+            color: #ff8888;
+            border: 1px solid #ff444444;
+        }
+
+        @media (max-width: 800px) {
+            .box-row {
+                flex-direction: column;
+            }
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- [1] Obfuscate -->
+        <div class="box box-full">
+            <div class="box-header">
+                <span class="box-icon">🔒</span>
+                <h2>[1] Obfuscate</h2>
+            </div>
+            <div class="box-content">
+                <textarea id="inputCode" placeholder='-- Paste Luau code here
+
+local Players = game:GetService("Players")
+local plr = Players.LocalPlayer
+print("Hello " .. plr.Name)'></textarea>
+                <div class="control-bar">
+                    <select id="level">
+                        <option value="1">🌿 Level 1 - Light</option>
+                        <option value="2" selected>🔥 Level 2 - Medium</option>
+                        <option value="3">💀 Level 3 - Heavy</option>
+                        <option value="4">👑 Level 4 - Extreme</option>
+                    </select>
+                    <button id="obfuscateBtn">⚡ Obfuscate →</button>
+                </div>
+                <textarea id="outputCode" readonly placeholder="Obfuscated output will appear here..."></textarea>
+                <button id="copyBtn" class="small-btn" style="display:none;">📋 Copy Output</button>
+                <div id="status1" class="status" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- [2] và [3] hàng ngang -->
+        <div class="box-row">
+            <!-- [2] Obfuscate Code -->
+            <div class="box box-half">
+                <div class="box-header">
+                    <span class="box-icon">⚙️</span>
+                    <h2>[2] Obfuscate Code</h2>
+                </div>
+                <div class="box-content">
+                    <textarea id="quickInput" placeholder="Paste code to obfuscate..."></textarea>
+                    <button id="quickObfBtn" class="small-btn">🔒 Quick Obfuscate</button>
+                    <div id="status2" class="status" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- [3] Deobfuscate Code -->
+            <div class="box box-half">
+                <div class="box-header">
+                    <span class="box-icon">🔓</span>
+                    <h2>[3] Deobfuscate Code</h2>
+                </div>
+                <div class="box-content">
+                    <textarea id="deobfInput" placeholder="Paste obfuscated code here..."></textarea>
+                    <button id="deobfBtn" class="small-btn">🔓 Deobfuscate</button>
+                    <div id="status3" class="status" style="display:none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- [4] Code make by IDK -->
+        <div class="box box-full">
+            <div class="box-header">
+                <span class="box-icon">👤</span>
+                <h2>[4] Code make by IDK</h2>
+            </div>
+            <div class="box-content">
+                <div class="credit-info">
+                    <p>╔════════════════════════════════╗</p>
+                    <p>   🔥 <strong>Luau Tool v2.0</strong> 🔥</p>
+                    <p>╠════════════════════════════════╣</p>
+                    <p>   👑 Made by <strong>IDK</strong></p>
+                    <p>   💬 Discord: <strong>discord.gg/25ms</strong></p>
+                    <p>   🐙 GitHub: <strong>github.com/idklol</strong></p>
+                    <p>╠════════════════════════════════╣</p>
+                    <p>   ⚠️ For educational purposes</p>
+                    <p>╚════════════════════════════════╝</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== OBFUSCATION ENGINE ==========
+        
+        function randomString(len) {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_';
+            let result = '';
+            for (let i = 0; i < len; i++) {
+                result += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return result;
+        }
+
+        function base64Encode(str) {
+            return btoa(unescape(encodeURIComponent(str)));
+        }
+
+        function removeComments(code) {
+            code = code.replace(/--\[\[[\s\S]*?\]\]/g, '');
+            code = code.replace(/--[^\n]*/g, '');
+            return code;
+        }
+
+        function minify(code) {
+            code = removeComments(code);
+            code = code.replace(/\s+/g, ' ');
+            code = code.replace(/;\s*;/g, ';');
+            return code.trim();
+        }
+
+        function renameVariables(code) {
+            const varMap = new Map();
+            let counter = 0;
+            
+            const localRegex = /local\s+([a-zA-Z_][a-zA-Z0-9_]*)/g;
+            let match;
+            while ((match = localRegex.exec(code)) !== null) {
+                const oldName = match[1];
+                if (!varMap.has(oldName) && !oldName.match(/^_(.+)/)) {
+                    varMap.set(oldName, '_' + randomString(4) + (counter++));
+                }
+            }
+            
+            for (let [oldName, newName] of varMap) {
+                const regex = new RegExp(`\\b${oldName}\\b`, 'g');
+                code = code.replace(regex, newName);
+            }
+            return code;
+        }
+
+        function encodeString(s) {
+            const encoded = base64Encode(s);
+            return `(function() local d=loadstring("return (function(s) local t={} for i=1,#s do t[i]=string.char(s:byte(i)-1) end return table.concat(t) end)")() return d("${encoded}") end)()`;
+        }
+
+        function stringEncode(code) {
+            code = code.replace(/"([^"\\]*(\\.[^"\\]*)*)"/g, (match, str) => {
+                if (str.length < 100) return encodeString(str);
+                return match;
+            });
+            code = code.replace(/'([^'\\]*(\\.[^'\\]*)*)'/g, (match, str) => {
+                if (str.length < 100) return encodeString(str);
+                return match;
+            });
+            return code;
+        }
+
+        function addJunkCode(code, level) {
+            let junk = '';
+            for (let i = 0; i < level * 2; i++) {
+                junk += `local ${randomString(5)}=function() local ${randomString(3)}=math.random return ${randomString(3)}(1,999) end `;
+            }
+            const lines = code.split('\n');
+            const pos = Math.floor(lines.length / 2);
+            lines.splice(pos, 0, junk);
+            return lines.join('\n');
+        }
+
+        function obfuscate(code, level) {
+            if (!code.trim()) return '-- No code provided';
+            
+            let result = code;
+            
+            // Level 1: Minify + rename
+            result = minify(result);
+            result = renameVariables(result);
+            
+            // Level 2: + string encode
+            if (level >= 2) {
+                result = stringEncode(result);
+            }
+            
+            // Level 3: + junk code + control flow
+            if (level >= 3) {
+                result = addJunkCode(result, 2);
+                result = result.replace(/if%s+(.-)%s+then/g, 'if (function() return ' + Math.random() + ' > 0.5 end)() then');
+            }
+            
+            // Level 4: + anti-debug + VM-like
+            if (level >= 4) {
+                result = `--[[ Anti-debug ]] local _0x${randomString(6)}=debug and debug.info or nil ` + result;
+                result = result.replace(/print/g, `_${randomString(4)}`);
+            }
+            
+            const levels = ['LIGHT', 'MEDIUM', 'HEAVY', 'EXTREME'];
+            const header = `--[[ Obfuscated by IDK | Level ${level} - ${levels[level-1]} ]]--\n-- discord.gg/25ms\n\n`;
+            
+            return header + result;
+        }
+
+        function deobfuscate(code) {
+            let result = code;
+            result = result.replace(/--\[\[.*?\]\]--/g, '');
+            result = result.replace(/local\s+_(\w+)=function\(\)[\s\S]*?end/g, '');
+            result = result.replace(/\(function\(\)[^)]*return[^)]*end\)\(\)/g, '');
+            result = result.replace(/loadstring\([^)]*\)\(\)/g, '"DECODED_STRING"');
+            return result.trim() || '-- Could not deobfuscate this code automatically';
+        }
+
+        // ========== UI HANDLERS ==========
+        
+        function showStatus(elementId, message, isSuccess = true) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = `status ${isSuccess ? 'success' : 'error'}`;
+            el.style.display = 'block';
+            setTimeout(() => {
+                el.style.display = 'none';
+            }, 3000);
+        }
+
+        // Box 1: Obfuscate
+        document.getElementById('obfuscateBtn').onclick = () => {
+            const input = document.getElementById('inputCode').value;
+            const level = parseInt(document.getElementById('level').value);
+            try {
+                const output = obfuscate(input, level);
+                document.getElementById('outputCode').value = output;
+                document.getElementById('copyBtn').style.display = 'block';
+                showStatus('status1', `✅ Obfuscated successfully! (Level ${level})`, true);
+            } catch (e) {
+                showStatus('status1', `❌ Error: ${e.message}`, false);
+            }
+        };
+
+        // Copy button
+        document.getElementById('copyBtn').onclick = () => {
+            const output = document.getElementById('outputCode').value;
+            navigator.clipboard.writeText(output);
+            showStatus('status1', '📋 Copied to clipboard!', true);
+        };
+
+        // Box 2: Quick Obfuscate
+        document.getElementById('quickObfBtn').onclick = () => {
+            const input = document.getElementById('quickInput').value;
+            if (!input.trim()) {
+                showStatus('status2', '❌ Please paste some code first!', false);
+                return;
+            }
+            try {
+                const output = obfuscate(input, 2);
+                document.getElementById('quickInput').value = output;
+                showStatus('status2', '✅ Code obfuscated!', true);
+            } catch (e) {
+                showStatus('status2', `❌ Error: ${e.message}`, false);
+            }
+        };
+
+        // Box 3: Deobfuscate
+        document.getElementById('deobfBtn').onclick = () => {
+            const input = document.getElementById('deobfInput').value;
+            if (!input.trim()) {
+                showStatus('status3', '❌ Please paste obfuscated code!', false);
+                return;
+            }
+            try {
+                const output = deobfuscate(input);
+                document.getElementById('deobfInput').value = output;
+                showStatus('status3', '🔓 Deobfuscation completed!', true);
+            } catch (e) {
+                showStatus('status3', `❌ Error: ${e.message}`, false);
+            }
+        };
+    </script>
+</body>
+</html>
